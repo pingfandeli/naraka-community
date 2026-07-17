@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>无间阁 · 永劫无间交流社区</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script>tailwind.config={theme:{extend:{colors:{ink:{900:'#0f0c0a',800:'#1a1512',700:'#251e19',600:'#322824'},cinnabar:{500:'#c45c48',600:'#a94836',400:'#d97b6a'},gold:{500:'#d4af37',600:'#b8942a',400:'#e6c86a'},paper:{100:'#f5f0e8',200:'#e8e0d4',300:'#d9cfc0'}}}}}</script>
+  <style>
+    body{background:#0f0c0a;color:#f5f0e8;font-family:'Noto Sans SC',sans-serif}
+    .font-wuxia{font-family:'Ma Shan Zheng',cursive}.font-serif-sc{font-family:'Noto Serif SC',serif}
+    .scrollbar-hide::-webkit-scrollbar{display:none}.scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none}
+    .ink-border{border:1px solid rgba(212,175,55,.25);box-shadow:0 0 0 1px rgba(196,92,72,.1),inset 0 0 40px rgba(0,0,0,.3)}
+    .card-hover{transition:all .3s}.card-hover:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(196,92,72,.15),0 0 0 1px rgba(212,175,55,.3)}
+    .nav-active{color:#d4af37;border-bottom:2px solid #d4af37}
+    .btn-primary{background:linear-gradient(135deg,#c45c48,#a94836);transition:all .3s}.btn-primary:hover{background:linear-gradient(135deg,#d97b6a,#c45c48);box-shadow:0 4px 20px rgba(196,92,72,.4)}
+    .ink-splash{background:radial-gradient(ellipse at 30% 20%,rgba(196,92,72,.12) 0%,transparent 50%),radial-gradient(ellipse at 70% 80%,rgba(212,175,55,.08) 0%,transparent 50%)}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}.float-anim{animation:float 4s ease-in-out infinite}
+    .modal-backdrop{background:rgba(15,12,10,.85);backdrop-filter:blur(4px)}
+    input,textarea,select{background:rgba(37,30,25,.8);border:1px solid rgba(212,175,55,.25);color:#f5f0e8}
+    input:focus,textarea:focus,select:focus{outline:none;border-color:#d4af37;box-shadow:0 0 0 2px rgba(212,175,55,.2)}
+    ::placeholder{color:#9ca3af}
+    .upload-zone{border:2px dashed rgba(212,175,55,.35);border-radius:12px;transition:all .3s;cursor:pointer;min-height:160px;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
+    .upload-zone:hover,.upload-zone.dragover{border-color:#d4af37;background:rgba(212,175,55,.08)}.upload-zone.dragover{transform:scale(1.01)}
+    .toggle-switch{position:relative;width:40px;height:22px;flex-shrink:0}.toggle-switch input{opacity:0;position:absolute;inset:0;width:100%;height:100%;z-index:2;margin:0;cursor:pointer}
+    .toggle-slider{position:absolute;inset:0;background:#322824;border-radius:22px;transition:.3s;pointer-events:none}
+    .toggle-slider:before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:#9ca3af;border-radius:50%;transition:.3s}
+    .toggle-switch input:checked+.toggle-slider{background:rgba(212,175,55,.3)}.toggle-switch input:checked+.toggle-slider:before{transform:translateX(18px);background:#d4af37}
+    .line-clamp-1{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}
+    .line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+    .avatar-ring{border:2px solid rgba(212,175,55,.4);transition:all .2s}.avatar-ring:hover{border-color:#d4af37;box-shadow:0 0 12px rgba(212,175,55,.3)}
+    .privacy-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:9999px;font-size:11px}
+    .privacy-badge.clickable{cursor:pointer;transition:opacity .2s}.privacy-badge.clickable:hover{opacity:.8}
+  </style>
+</head>
+<body class="min-h-screen ink-splash">
+  <header class="sticky top-0 z-40 bg-ink-900/95 border-b border-gold-500/20 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="flex items-center justify-between h-16">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-cinnabar-500 to-gold-600 flex items-center justify-center text-ink-900 font-wuxia text-xl font-bold">无</div>
+        <h1 class="font-wuxia text-2xl text-gold-500 cursor-default">无间阁</h1>
+      </div>
+      <nav class="hidden md:flex items-center gap-6">
+        <button onclick="setView('home')" id="nav-home" class="nav-item nav-active pb-1 text-paper-200 hover:text-gold-400 font-serif-sc">首页</button>
+        <button onclick="openMapSite()" class="nav-item pb-1 text-paper-200 hover:text-gold-400 font-serif-sc">地图资源</button>
+      </nav>
+      <div class="flex items-center gap-3">
+        <button onclick="openModal()" class="btn-primary px-4 py-2 rounded-lg text-paper-100 text-sm font-medium flex items-center gap-1"><span>+</span> 发布</button>
+        <button onclick="openMyProfile()" class="w-9 h-9 rounded-full bg-gradient-to-br from-gold-500 to-cinnabar-500 flex items-center justify-center text-ink-900 font-bold text-sm avatar-ring" title="我的主页">我</button>
+      </div>
+    </div></div>
+  </header>
+  <div class="md:hidden bg-ink-800 border-b border-gold-500/20 overflow-x-auto scrollbar-hide">
+    <div class="flex px-4 py-3 gap-6 min-w-max">
+      <button onclick="setView('home')" class="mobile-nav nav-active text-paper-200 font-serif-sc whitespace-nowrap">首页</button>
+      <button onclick="openMapSite()" class="mobile-nav text-paper-200 font-serif-sc whitespace-nowrap">地图资源</button>
+    </div>
+  </div>
+
+  <!-- ===== HOME VIEW ===== -->
+  <section id="heroSection" class="relative overflow-hidden py-16 sm:py-24">
+    <div class="absolute inset-0 opacity-20"><div class="absolute top-0 left-1/4 w-96 h-96 bg-cinnabar-500/20 rounded-full blur-3xl"></div><div class="absolute bottom-0 right-1/4 w-96 h-96 bg-gold-500/10 rounded-full blur-3xl"></div></div>
+    <div class="relative max-w-7xl mx-auto px-4 text-center">
+      <p class="text-cinnabar-400 font-serif-sc tracking-[.3em] text-sm mb-4">英雄齐聚 · 共赴江湖</p>
+      <h2 class="font-wuxia text-5xl sm:text-7xl text-gold-500 mb-6 float-anim">无间阁</h2>
+      <p class="font-serif-sc text-xl sm:text-2xl text-paper-200/90 max-w-2xl mx-auto leading-relaxed mb-8">一个属于永劫无间玩家的交流圣地<br>分享捏脸、图集、视频与公共资源</p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <button onclick="openModal()" class="btn-primary px-8 py-3 rounded-full text-lg font-medium">立即分享</button>
+        <button onclick="openMapSite()" class="px-8 py-3 rounded-full border border-cinnabar-500/40 text-cinnabar-400 hover:bg-cinnabar-500/10 transition-all">地图资源</button>
+      </div>
+    </div>
+  </section>
+  <section id="searchSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+    <div class="bg-ink-800/60 ink-border rounded-xl p-4 flex flex-col sm:flex-row gap-4 items-center">
+      <div class="flex-1 w-full relative">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gold-500/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input type="text" id="searchInput" oninput="handleSearch()" placeholder="搜索英雄、捏脸、视频、资源、玩家..." class="w-full pl-10 pr-4 py-2.5 rounded-lg">
+      </div>
+      <div class="flex gap-2 overflow-x-auto scrollbar-hide w-full sm:w-auto">
+        <button onclick="setTab('all')" id="filter-all" class="filter-btn px-4 py-2 rounded-lg bg-cinnabar-500/20 text-cinnabar-400 border border-cinnabar-500/30 whitespace-nowrap">全部</button>
+        <button onclick="setTab('face')" id="filter-face" class="filter-btn px-4 py-2 rounded-lg bg-ink-700 text-paper-300 border border-gold-500/20 whitespace-nowrap">捏脸</button>
+        <button onclick="setTab('image')" id="filter-image" class="filter-btn px-4 py-2 rounded-lg bg-ink-700 text-paper-300 border border-gold-500/20 whitespace-nowrap">图库</button>
+        <button onclick="setTab('video')" id="filter-video" class="filter-btn px-4 py-2 rounded-lg bg-ink-700 text-paper-300 border border-gold-500/20 whitespace-nowrap">视频</button>
+        <button onclick="setTab('resource')" id="filter-resource" class="filter-btn px-4 py-2 rounded-lg bg-ink-700 text-paper-300 border border-gold-500/20 whitespace-nowrap">资源</button>
+      </div>
+    </div>
+  </section>
+  <section id="statsSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div class="bg-ink-800/50 ink-border rounded-xl p-4 text-center"><p class="text-2xl font-wuxia text-gold-500" id="stat-posts">0</p><p class="text-sm text-paper-300/70">作品总数</p></div>
+      <div class="bg-ink-800/50 ink-border rounded-xl p-4 text-center"><p class="text-2xl font-wuxia text-cinnabar-400" id="stat-faces">0</p><p class="text-sm text-paper-300/70">捏脸分享</p></div>
+      <div class="bg-ink-800/50 ink-border rounded-xl p-4 text-center"><p class="text-2xl font-wuxia text-gold-500" id="stat-videos">0</p><p class="text-sm text-paper-300/70">征战视频</p></div>
+      <div class="bg-ink-800/50 ink-border rounded-xl p-4 text-center"><p class="text-2xl font-wuxia text-cinnabar-400" id="stat-resources">0</p><p class="text-sm text-paper-300/70">公共资源</p></div>
+      <div class="bg-ink-800/50 ink-border rounded-xl p-4 text-center"><p class="text-2xl font-wuxia text-gold-500" id="stat-players">0</p><p class="text-sm text-paper-300/70">活跃玩家</p></div>
+    </div>
+  </section>
+  <main id="postsSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+    <div id="postsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    <div id="emptyState" class="hidden text-center py-20"><div class="w-24 h-24 mx-auto mb-4 rounded-full bg-ink-700 flex items-center justify-center"><span class="font-wuxia text-4xl text-gold-500/50">空</span></div><p class="text-paper-300/70 text-lg">此分类暂无作品</p></div>
+  </main>
+
+  <!-- ===== PLAYER PROFILE VIEW ===== -->
+  <section id="profileSection" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 hidden">
+    <button onclick="setView('home')" class="mb-6 text-gold-400 hover:text-gold-300 flex items-center gap-2 font-serif-sc"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>返回首页</button>
+    <div class="bg-ink-800/60 ink-border rounded-2xl overflow-hidden">
+      <div class="h-32 bg-gradient-to-r from-cinnabar-600/40 via-gold-600/30 to-cinnabar-500/40"></div>
+      <div class="px-6 pb-6 -mt-12">
+        <div class="flex items-end gap-4 mb-4">
+          <div id="profileAvatar" class="w-24 h-24 rounded-full bg-gradient-to-br from-cinnabar-500 to-gold-600 flex items-center justify-center text-ink-900 font-wuxia text-4xl font-bold border-4 border-ink-800 shadow-lg"></div>
+          <div class="flex-1 pb-1">
+            <div class="flex items-center gap-3">
+              <h2 id="profileName" class="font-wuxia text-3xl text-gold-500"></h2>
+              <span id="profilePrivacy" class="privacy-badge"></span>
+            </div>
+            <p id="profileBio" class="text-paper-300/70 text-sm mt-1"></p>
+          </div>
+          <button id="profileEditBtn" onclick="openSettings()" class="hidden px-4 py-2 rounded-lg border border-gold-500/30 text-gold-400 text-sm hover:bg-gold-500/10 transition-colors">编辑资料</button>
+        </div>
+        <div class="flex gap-6 text-sm text-paper-300/60 mb-6 border-b border-gold-500/15 pb-4">
+          <span><strong id="profilePostCount" class="text-gold-500 text-lg">0</strong> 作品</span>
+          <span><strong id="profileLikeCount" class="text-cinnabar-400 text-lg">0</strong> 获赞</span>
+        </div>
+        <div id="profilePrivate" class="hidden text-center py-12"><div class="w-16 h-16 mx-auto mb-4 rounded-full bg-ink-700 flex items-center justify-center"><svg class="w-8 h-8 text-paper-300/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></div><p class="text-paper-300/60">该玩家已设置主页隐私，无法查看</p></div>
+        <div id="profilePosts" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SETTINGS MODAL ===== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-ink-800 ink-border rounded-2xl w-full max-w-md">
+      <div class="p-6 border-b border-gold-500/20 flex justify-between items-center"><h3 class="font-wuxia text-2xl text-gold-500">个人设置</h3><button onclick="closeSettings()" class="text-paper-300 hover:text-cinnabar-400 text-2xl leading-none">&times;</button></div>
+      <div class="p-6 space-y-5">
+        <div><label class="block text-paper-200 mb-2 font-serif-sc">江湖名号</label><input type="text" id="settingsName" placeholder="你的名号" class="w-full px-4 py-2.5 rounded-lg"></div>
+        <div><label class="block text-paper-200 mb-2 font-serif-sc">个人简介</label><textarea id="settingsBio" rows="2" placeholder="一句话介绍自己..." class="w-full px-4 py-2.5 rounded-lg resize-none"></textarea></div>
+        <div><label class="block text-paper-200 mb-2 font-serif-sc">头像文字</label><input type="text" id="settingsAvatar" maxlength="1" placeholder="一个字" class="w-full px-4 py-2.5 rounded-lg"></div>
+        <div class="flex items-center justify-between py-3 px-4 rounded-lg bg-ink-700/40">
+          <div><p class="text-paper-200 font-serif-sc">主页隐私</p><p class="text-paper-300/50 text-xs mt-0.5">开启后其他玩家无法查看你的主页</p></div>
+          <div class="toggle-switch"><input type="checkbox" id="settingsPrivacy"><span class="toggle-slider"></span></div>
+        </div>
+        <button onclick="saveSettings()" class="btn-primary w-full py-3 rounded-lg font-medium">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== POST MODAL ===== -->
+  <div id="postModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-ink-800 ink-border rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto scrollbar-hide">
+      <div class="p-6 border-b border-gold-500/20 flex justify-between items-center"><h3 class="font-wuxia text-2xl text-gold-500">发布作品</h3><button onclick="closeModal()" class="text-paper-300 hover:text-cinnabar-400 text-2xl leading-none">&times;</button></div>
+      <form id="postForm" onsubmit="handleSubmit(event)" class="p-6 space-y-5">
+        <div><label class="block text-paper-200 mb-2 font-serif-sc">作品标题</label><input type="text" id="postTitle" required placeholder="给你的作品起个响亮的名字" class="w-full px-4 py-2.5 rounded-lg"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block text-paper-200 mb-2 font-serif-sc">分类</label><select id="postType" onchange="toggleFields()" class="w-full px-4 py-2.5 rounded-lg"><option value="face">捏脸分享</option><option value="image">江湖图库</option><option value="video">征战视频</option><option value="resource">公共资源</option></select></div>
+          <div><label class="block text-paper-200 mb-2 font-serif-sc">英雄/主题</label><input type="text" id="postHero" placeholder="如：宁红夜、季沧海" class="w-full px-4 py-2.5 rounded-lg"></div>
+        </div>
+        <div id="imageField"><label class="block text-paper-200 mb-2 font-serif-sc">上传图片</label>
+          <div id="imageDropZone" class="upload-zone p-6" onclick="document.getElementById('imageFileInput').click()"><input type="file" id="imageFileInput" accept="image/*" class="hidden" onchange="handleFileSelect(event,'image')"><div id="imagePreview" class="text-center"><svg class="w-10 h-10 mx-auto text-gold-500/40 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg><p class="text-paper-300/70 text-sm mb-1">拖拽图片到此处，或<span class="text-gold-400">点击选择文件</span></p><p class="text-paper-300/40 text-xs">支持 JPG、PNG、GIF、WebP，最大 10MB</p></div></div>
+        </div>
+        <div id="videoField" class="hidden"><label class="block text-paper-200 mb-2 font-serif-sc">上传视频</label>
+          <div id="videoDropZone" class="upload-zone p-6" onclick="document.getElementById('videoFileInput').click()"><input type="file" id="videoFileInput" accept="video/*" class="hidden" onchange="handleFileSelect(event,'video')"><div id="videoPreview" class="text-center"><svg class="w-10 h-10 mx-auto text-gold-500/40 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg><p class="text-paper-300/70 text-sm mb-1">拖拽视频到此处，或<span class="text-gold-400">点击选择文件</span></p><p class="text-paper-300/40 text-xs">支持 MP4、WebM、MOV，最大 50MB</p></div></div>
+        </div>
+        <div id="resourceField" class="hidden"><label class="block text-paper-200 mb-2 font-serif-sc">资源下载链接</label><input type="url" id="postResource" placeholder="https://..." class="w-full px-4 py-2.5 rounded-lg"></div>
+        <div><label class="block text-paper-200 mb-2 font-serif-sc">作品描述</label><textarea id="postDesc" rows="4" placeholder="分享你的创作心得..." class="w-full px-4 py-2.5 rounded-lg resize-none"></textarea></div>
+        <div><label class="block text-paper-200 mb-2 font-serif-sc">标签</label><input type="text" id="postTags" placeholder="用空格分隔" class="w-full px-4 py-2.5 rounded-lg"></div>
+        <div class="pt-2"><button type="submit" class="btn-primary w-full py-3 rounded-lg text-lg font-medium">发布作品</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-ink-800 ink-border rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto scrollbar-hide"><div id="detailContent" class="p-0"></div></div>
+  </div>
+
+  <footer class="border-t border-gold-500/20 bg-ink-900/80 py-10">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+      <p class="font-wuxia text-2xl text-gold-500 mb-3">无间阁</p>
+      <p class="text-paper-300/60 text-sm mb-2">永劫无间玩家交流社区 · 非官方粉丝站点</p>
+      <p class="text-paper-300/30 text-xs">地图资源请访问 <a href="https://navr.peirato.com/" target="_blank" class="hover:text-gold-400">navr.peirato.com</a></p>
+    </div>
+  </footer>
+
+<script>
+// ===== PLAYER SYSTEM =====
+let currentUser = { id: 'me', name: '无名侠客', bio: '初出茅庐，闯荡江湖', avatar: '侠', private: false };
+const players = {
+  me: currentUser,
+  p1: { id:'p1', name:'夜雨听风', bio:'宁红夜专精，捏脸爱好者', avatar:'夜', private:false },
+  p2: { id:'p2', name:'火云邪神', bio:'热血少年，季沧海一生推', avatar:'火', private:false },
+  p3: { id:'p3', name:'墨染山河', bio:'风景截图狂魔，壁纸供应商', avatar:'墨', private:true },
+  p4: { id:'p4', name:'独孤求败', bio:'天海开大，1v3吃鸡专业户', avatar:'独', private:false },
+  p5: { id:'p5', name:'捏脸大师', bio:'全英雄捏脸码整理中', avatar:'捏', private:false },
+  p6: { id:'p6', name:'西域刀客', bio:'迦南异域风，眼妆要浓', avatar:'西', private:false },
+  p7: { id:'p7', name:'战地记者', bio:'团战截图第一人', avatar:'战', private:false },
+  p8: { id:'p8', name:'无间导师', bio:'从新手到大师，振刀教学', avatar:'导', private:false }
+};
+
+// ===== POSTS =====
+const defaultPosts = [
+  {id:1,title:'宁红夜 · 冷艳杀手捏脸',type:'face',hero:'宁红夜',authorId:'p1',image:'https://placehold.co/600x400/1a1512/d4af37?text=宁红夜',desc:'耗时三小时调整，突出冷艳气质。捏脸码：NHY-2024-001',tags:['捏脸','宁红夜','冷艳'],likes:128,comments:[{author:'江湖过客',text:'太美了'},{author:'风起',text:'已收藏'}],time:Date.now()-3600000},
+  {id:2,title:'季沧海 · 热血少年',type:'face',hero:'季沧海',authorId:'p2',image:'https://placehold.co/600x400/1a1512/c45c48?text=季沧海',desc:'还原少年英气，眉毛和眼神是重点。',tags:['捏脸','季沧海'],likes:96,comments:[{author:'烈焰',text:'有那味儿了'}],time:Date.now()-7200000},
+  {id:3,title:'天人城黄昏 · 壁纸',type:'image',hero:'风景',authorId:'p3',image:'https://placehold.co/600x800/251e19/d4af37?text=天人城',desc:'天人城最高处拍的黄昏，适合做壁纸。',tags:['截图','风景'],likes:234,comments:[],time:Date.now()-1800000},
+  {id:4,title:'三排决赛圈 · 极限反杀',type:'video',hero:'天海',authorId:'p4',image:'https://placehold.co/600x340/0f0c0a/c45c48?text=极限反杀',video:'',desc:'队友全倒，天海开大1v3吃鸡！',tags:['视频','天海'],likes:567,comments:[{author:'菜鸟',text:'学不来'},{author:'大佬',text:'666'}],time:Date.now()-5400000},
+  {id:5,title:'全英雄捏脸码合集',type:'resource',hero:'综合',authorId:'p5',image:'https://placehold.co/600x400/1a1512/e6c86a?text=捏脸码',resource:'https://example.com/faces.zip',desc:'热门英雄捏脸数据整理。',tags:['资源','捏脸码'],likes:892,comments:[{author:'小白',text:'感谢！'}],time:Date.now()-9000000},
+  {id:6,title:'迦南 · 异域风情',type:'face',hero:'迦南',authorId:'p6',image:'https://placehold.co/600x400/251e19/d97b6a?text=迦南',desc:'异域风格迦南，眼妆比较浓。',tags:['捏脸','迦南'],likes:156,comments:[],time:Date.now()-10800000},
+  {id:7,title:'落日寺团战 · 精彩瞬间',type:'image',hero:'团战',authorId:'p7',image:'https://placehold.co/600x400/0f0c0a/d4af37?text=落日寺',desc:'六队混战，capture 到这帧不容易。',tags:['截图','团战'],likes:321,comments:[{author:'路人',text:'好乱'}],time:Date.now()-14400000},
+  {id:8,title:'新手必看 · 振刀教学',type:'video',hero:'教学',authorId:'p8',image:'https://placehold.co/600x340/1a1512/e6c86a?text=振刀教学',video:'',desc:'十分钟学会振刀时机判断。',tags:['视频','教学'],likes:1205,comments:[{author:'新手',text:'看懂了'}],time:Date.now()-21600000}
+];
+let posts=[...defaultPosts], currentTab='all', searchQuery='', uploadedImageData=null, uploadedVideoData=null;
+const typeLabels={face:{text:'捏脸分享',color:'bg-cinnabar-500/20 text-cinnabar-400 border-cinnabar-500/30'},image:{text:'江湖图库',color:'bg-gold-500/20 text-gold-400 border-gold-500/30'},video:{text:'征战视频',color:'bg-purple-500/20 text-purple-400 border-purple-500/30'},resource:{text:'公共资源',color:'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'}};
+
+// ===== VIEWS =====
+function setView(view) {
+  document.querySelectorAll('.nav-item,.mobile-nav').forEach(el=>{el.classList.remove('nav-active');el.classList.add('text-paper-200')});
+  document.getElementById('nav-'+view)?.classList.add('nav-active');
+  const isHome=view==='home',isProfile=view==='profile';
+  ['heroSection','searchSection','statsSection','postsSection'].forEach(id=>document.getElementById(id).classList.toggle('hidden',!isHome));
+  document.getElementById('profileSection').classList.toggle('hidden',!isProfile);
+  if(isHome)renderPosts();
+  window.scrollTo(0,0);
+}
+function openMapSite(){window.open('https://navr.peirato.com/','_blank');}
+
+// ===== PROFILE =====
+function openMyProfile(){viewProfile('me');}
+function viewProfile(playerId){
+  const p=players[playerId];if(!p)return;
+  setView('profile');
+  document.getElementById('profileAvatar').textContent=p.avatar;
+  document.getElementById('profileName').textContent=p.name;
+  document.getElementById('profileBio').textContent=p.bio;
+  const isMe=playerId==='me';
+  document.getElementById('profileEditBtn').classList.toggle('hidden',!isMe);
+  const isPrivate=p.private&&!isMe;
+  const privateBadge='<span class="privacy-badge bg-ink-700 text-paper-300/60 border border-gold-500/20'+(isMe?' clickable" onclick="openSettings()" title="点击修改隐私设置':'"')+'"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>私密</span>';
+  const publicBadge='<span class="privacy-badge bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'+(isMe?' clickable" onclick="openSettings()" title="点击修改隐私设置':'"')+'">公开</span>';
+  document.getElementById('profilePrivacy').innerHTML=p.private?privateBadge:publicBadge;
+  const myPosts=posts.filter(x=>x.authorId===playerId);
+  document.getElementById('profilePostCount').textContent=myPosts.length;
+  document.getElementById('profileLikeCount').textContent=myPosts.reduce((s,x)=>s+x.likes,0);
+  document.getElementById('profilePrivate').classList.toggle('hidden',!isPrivate);
+  const grid=document.getElementById('profilePosts');
+  grid.classList.toggle('hidden',isPrivate);
+  if(!isPrivate){
+    if(myPosts.length===0){grid.innerHTML='<p class="col-span-2 text-center text-paper-300/50 py-8">暂无作品</p>';return;}
+    grid.innerHTML=myPosts.map(post=>{
+      const label=typeLabels[post.type];
+      return`<article class="bg-ink-800/60 ink-border rounded-xl overflow-hidden card-hover cursor-pointer" onclick="openDetail(${post.id})">
+        <div class="relative aspect-video overflow-hidden"><img src="${post.image}" class="w-full h-full object-cover"><div class="absolute top-3 left-3 px-2 py-1 rounded text-xs border ${label.color}">${label.text}</div></div>
+        <div class="p-4"><h3 class="font-serif-sc text-base text-paper-100 line-clamp-1 mb-2">${post.title}</h3><p class="text-paper-300/60 text-sm line-clamp-2">${post.desc}</p>
+        <div class="mt-3 flex items-center justify-between text-xs text-paper-300/50"><span>${formatTime(post.time)}</span><span>♥ ${post.likes}</span></div></div></article>`;
+    }).join('');
+  }
+}
+function openSettings(){
+  document.getElementById('settingsName').value=currentUser.name;
+  document.getElementById('settingsBio').value=currentUser.bio;
+  document.getElementById('settingsAvatar').value=currentUser.avatar;
+  document.getElementById('settingsPrivacy').checked=currentUser.private;
+  document.getElementById('settingsModal').classList.remove('hidden');
+}
+function closeSettings(){document.getElementById('settingsModal').classList.add('hidden');}
+function initToggleSwitches(){
+  document.querySelectorAll('.toggle-switch').forEach(sw=>{
+    sw.addEventListener('click',e=>{
+      const cb=sw.querySelector('input[type="checkbox"]');
+      if(cb && e.target!==cb){ cb.checked=!cb.checked; }
+    });
+  });
+}
+function saveSettings(){
+  currentUser.name=document.getElementById('settingsName').value.trim()||'无名侠客';
+  currentUser.bio=document.getElementById('settingsBio').value.trim();
+  currentUser.avatar=document.getElementById('settingsAvatar').value.trim()||'侠';
+  currentUser.private=document.getElementById('settingsPrivacy').checked;
+  players.me=currentUser;closeSettings();viewProfile('me');showToast('设置已保存');
+}
+
+// ===== FILE UPLOAD =====
+function setupDropZone(zoneId,fileInputId,previewId,type){
+  const zone=document.getElementById(zoneId);
+  ['dragenter','dragover'].forEach(e=>zone.addEventListener(e,ev=>{ev.preventDefault();zone.classList.add('dragover')}));
+  ['dragleave','drop'].forEach(e=>zone.addEventListener(e,ev=>{ev.preventDefault();zone.classList.remove('dragover')}));
+  zone.addEventListener('drop',e=>{const f=e.dataTransfer.files;if(f.length>0)processFile(f[0],type);});
+}
+function handleFileSelect(e,type){const f=e.target.files[0];if(f)processFile(f,type);}
+function processFile(file,type){
+  const max=type==='image'?10*1024*1024:50*1024*1024;
+  if(!file.type.startsWith(type==='image'?'image/':'video/')){showToast('文件类型不匹配');return;}
+  if(file.size>max){showToast('文件过大');return;}
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const d=e.target.result;
+    if(type==='image'){uploadedImageData=d;document.getElementById('imagePreview').innerHTML=`<img src="${d}" class="max-h-48 rounded-lg mx-auto mb-2"><p class="text-xs text-paper-300/50 mt-1">${file.name} (${(file.size/1024/1024).toFixed(1)}MB)</p><button type="button" onclick="event.stopPropagation();clearUpload('image')" class="text-xs text-cinnabar-400 hover:text-cinnabar-300 mt-1">移除</button>`;}
+    else{uploadedVideoData=d;document.getElementById('videoPreview').innerHTML=`<video src="${d}" controls class="max-h-48 rounded-lg mx-auto mb-2"></video><p class="text-xs text-paper-300/50 mt-1">${file.name} (${(file.size/1024/1024).toFixed(1)}MB)</p><button type="button" onclick="event.stopPropagation();clearUpload('video')" class="text-xs text-cinnabar-400 hover:text-cinnabar-300 mt-1">移除</button>`;}
+  };reader.readAsDataURL(file);
+}
+function clearUpload(type){
+  if(type==='image'){uploadedImageData=null;document.getElementById('imageFileInput').value='';document.getElementById('imagePreview').innerHTML='<svg class="w-10 h-10 mx-auto text-gold-500/40 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg><p class="text-paper-300/70 text-sm mb-1">拖拽图片到此处，或<span class="text-gold-400">点击选择文件</span></p><p class="text-paper-300/40 text-xs">支持 JPG、PNG、GIF、WebP，最大 10MB</p>';}
+  else{uploadedVideoData=null;document.getElementById('videoFileInput').value='';document.getElementById('videoPreview').innerHTML='<svg class="w-10 h-10 mx-auto text-gold-500/40 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg><p class="text-paper-300/70 text-sm mb-1">拖拽视频到此处，或<span class="text-gold-400">点击选择文件</span></p><p class="text-paper-300/40 text-xs">支持 MP4、WebM、MOV，最大 50MB</p>';}
+}
+function showToast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='fixed top-20 left-1/2 -translate-x-1/2 z-[100] bg-cinnabar-600 text-paper-100 px-6 py-3 rounded-lg shadow-lg transition-all duration-300 font-serif-sc text-sm';t.style.opacity='0';t.style.pointerEvents='none';document.body.appendChild(t);}t.textContent=msg;t.style.opacity='1';t.style.pointerEvents='auto';clearTimeout(t._t);t._t=setTimeout(()=>{t.style.opacity='0';t.style.pointerEvents='none'},3000);}
+
+// ===== RENDERING =====
+function formatTime(ts){const d=Date.now()-ts,m=Math.floor(d/60000);if(m<1)return'刚刚';if(m<60)return m+'分钟前';const h=Math.floor(m/60);if(h<24)return h+'小时前';return Math.floor(h/24)+'天前';}
+function updateStats(){
+  document.getElementById('stat-posts').textContent=posts.length;
+  document.getElementById('stat-faces').textContent=posts.filter(p=>p.type==='face').length;
+  document.getElementById('stat-videos').textContent=posts.filter(p=>p.type==='video').length;
+  document.getElementById('stat-resources').textContent=posts.filter(p=>p.type==='resource').length;
+  document.getElementById('stat-players').textContent=Object.keys(players).length;
+}
+function getFilteredPosts(){
+  let r=posts;if(currentTab!=='all')r=r.filter(p=>p.type===currentTab);
+  if(searchQuery){const q=searchQuery.toLowerCase();r=r.filter(p=>p.title.toLowerCase().includes(q)||p.hero.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)||p.tags.some(t=>t.toLowerCase().includes(q))||(players[p.authorId]?.name||'').toLowerCase().includes(q));}
+  return r;
+}
+function renderPosts(){
+  const grid=document.getElementById('postsGrid'),empty=document.getElementById('emptyState'),filtered=getFilteredPosts();
+  if(!filtered.length){grid.innerHTML='';empty.classList.remove('hidden');return;}empty.classList.add('hidden');
+  grid.innerHTML=filtered.map(post=>{
+    const label=typeLabels[post.type],p=players[post.authorId]||{name:'匿名',avatar:'?'};
+    const playOv=post.type==='video'?`<div class="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition-all"><div class="w-14 h-14 rounded-full bg-cinnabar-500/90 flex items-center justify-center"><svg class="w-6 h-6 text-white ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>`:'';
+    const resOv=post.type==='resource'?`<div class="absolute top-3 right-3 px-2 py-1 rounded bg-emerald-600/90 text-xs text-white">资源</div>`:'';
+    return`<article class="bg-ink-800/60 ink-border rounded-xl overflow-hidden card-hover group">
+      <div class="relative aspect-video overflow-hidden cursor-pointer" onclick="openDetail(${post.id})"><img src="${post.image}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">${playOv}${resOv}<div class="absolute top-3 left-3 px-2 py-1 rounded text-xs border ${label.color}">${label.text}</div></div>
+      <div class="p-4 cursor-pointer" onclick="openDetail(${post.id})"><h3 class="font-serif-sc text-lg text-paper-100 mb-2 line-clamp-1 group-hover:text-gold-400">${post.title}</h3><p class="text-paper-300/70 text-sm line-clamp-2 mb-3 h-10">${post.desc}</p>
+      <div class="flex flex-wrap gap-1.5 mb-3">${post.tags.slice(0,3).map(t=>`<span class="text-xs px-2 py-0.5 rounded bg-ink-700 text-paper-300/80">#${t}</span>`).join('')}</div></div>
+      <div class="px-4 pb-4 pt-0 flex items-center justify-between">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="event.stopPropagation();viewProfile('${post.authorId}')">
+          <div class="w-7 h-7 rounded-full bg-gradient-to-br from-cinnabar-500 to-gold-600 flex items-center justify-center text-ink-900 font-bold text-xs avatar-ring">${p.avatar}</div>
+          <span class="text-xs text-paper-300/70 hover:text-gold-400 transition-colors">${p.name}</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-paper-300/60">
+          <button onclick="event.stopPropagation();likePost(${post.id})" class="flex items-center gap-1 hover:text-cinnabar-400 transition-colors"><svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>${post.likes}</button>
+          <span>${formatTime(post.time)}</span>
+        </div>
+      </div></article>`;
+  }).join('');
+}
+function setTab(tab){currentTab=tab;document.querySelectorAll('.filter-btn').forEach(el=>{el.classList.remove('bg-cinnabar-500/20','text-cinnabar-400','border-cinnabar-500/30');el.classList.add('bg-ink-700','text-paper-300','border-gold-500/20')});const a=document.getElementById('filter-'+tab);if(a){a.classList.remove('bg-ink-700','text-paper-300','border-gold-500/20');a.classList.add('bg-cinnabar-500/20','text-cinnabar-400','border-cinnabar-500/30');}renderPosts();}
+function handleSearch(){searchQuery=document.getElementById('searchInput').value.trim();renderPosts();}
+function likePost(id){const p=posts.find(x=>x.id===id);if(p){p.likes++;renderPosts();}}
+
+// ===== POST MODAL =====
+function openModal(){document.getElementById('postModal').classList.remove('hidden');document.body.style.overflow='hidden';}
+function closeModal(){document.getElementById('postModal').classList.add('hidden');document.getElementById('postForm').reset();clearUpload('image');clearUpload('video');document.body.style.overflow='';toggleFields();}
+function toggleFields(){const t=document.getElementById('postType').value;document.getElementById('imageField').classList.toggle('hidden',t==='video');document.getElementById('videoField').classList.toggle('hidden',t!=='video');document.getElementById('resourceField').classList.toggle('hidden',t!=='resource');}
+function handleSubmit(e){
+  e.preventDefault();const type=document.getElementById('postType').value,title=document.getElementById('postTitle').value.trim(),hero=document.getElementById('postHero').value.trim()||'未分类',desc=document.getElementById('postDesc').value.trim(),tags=document.getElementById('postTags').value.trim().split(/\s+/).filter(Boolean),resource=document.getElementById('postResource')?.value?.trim()||'';
+  let image,video;
+  if(type==='video'){video=uploadedVideoData||'';image=uploadedImageData||`https://placehold.co/600x340/0f0c0a/c45c48?text=${encodeURIComponent(title.slice(0,6))}`;}
+  else{image=uploadedImageData||`https://placehold.co/600x400/1a1512/${({face:'c45c48',image:'d4af37',resource:'10b981'})[type]}?text=${encodeURIComponent(typeLabels[type].text)}`;video='';}
+  posts.unshift({id:Date.now(),title,type,hero,authorId:'me',image,video,resource:type==='resource'?resource:'',desc,tags,likes:0,comments:[],time:Date.now()});
+  updateStats();renderPosts();closeModal();showToast('作品发布成功！');
+}
+
+// ===== DETAIL =====
+function openDetail(id){
+  const post=posts.find(p=>p.id===id);if(!post)return;const label=typeLabels[post.type],au=players[post.authorId]||{name:'匿名',avatar:'?'};
+  let media=`<img src="${post.image}" class="w-full max-h-[60vh] object-contain bg-ink-900">`;
+  if(post.type==='video'&&post.video?.startsWith('data:'))media=`<video src="${post.video}" controls class="w-full max-h-[60vh] bg-ink-900"></video>`;
+  else if(post.type==='video'&&post.video)media+=`<div class="p-4 bg-ink-700/50 border-b border-gold-500/20"><a href="${post.video}" target="_blank" class="text-gold-400 hover:text-gold-300">点击观看视频</a></div>`;
+  if(post.type==='resource'&&post.resource)media+=`<div class="p-4 bg-emerald-900/20 border-b border-gold-500/20"><a href="${post.resource}" target="_blank" class="text-emerald-400 hover:text-emerald-300">下载资源文件</a></div>`;
+  document.getElementById('detailContent').innerHTML=`<div class="relative"><button onclick="closeDetail()" class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-ink-900/80 text-paper-200 hover:text-cinnabar-400 flex items-center justify-center text-xl leading-none">&times;</button>${media}</div>
+    <div class="p-6"><div class="flex items-center gap-2 mb-3"><span class="px-2 py-1 rounded text-xs border ${label.color}">${label.text}</span><span class="text-paper-300/60 text-sm">${post.hero}</span></div>
+    <h2 class="font-serif-sc text-2xl text-paper-100 mb-3">${post.title}</h2><p class="text-paper-200/80 leading-relaxed mb-4">${post.desc}</p>
+    <div class="flex flex-wrap gap-2 mb-6">${post.tags.map(t=>`<span class="text-sm px-3 py-1 rounded-full bg-ink-700 text-paper-300/80">#${t}</span>`).join('')}</div>
+    <div class="flex items-center justify-between py-4 border-t border-b border-gold-500/15 mb-6">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="closeDetail();viewProfile('${post.authorId}')"><div class="w-10 h-10 rounded-full bg-gradient-to-br from-cinnabar-500 to-gold-600 flex items-center justify-center text-ink-900 font-bold avatar-ring">${au.avatar}</div><div><p class="text-paper-200 font-medium hover:text-gold-400">${au.name}</p><p class="text-xs text-paper-300/50">${formatTime(post.time)}发布</p></div></div>
+      <button onclick="likePost(${post.id});openDetail(${post.id})" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-cinnabar-500/20 text-cinnabar-400 hover:bg-cinnabar-500/30"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>${post.likes}</span></button>
+    </div>
+    <div><h4 class="font-serif-sc text-lg text-gold-500 mb-4">评论 (${post.comments.length})</h4>
+    <div class="space-y-3 mb-4">${post.comments.length?post.comments.map(c=>`<div class="bg-ink-700/40 rounded-lg p-3"><span class="text-cinnabar-400 text-sm font-medium">${c.author}</span><p class="text-paper-200/80 text-sm mt-1">${c.text}</p></div>`).join(''):'<p class="text-paper-300/50 text-sm">暂无评论</p>'}</div>
+    <form onsubmit="addComment(event,${post.id})" class="flex gap-2"><input type="text" id="commentInput" placeholder="发表你的评论..." class="flex-1 px-4 py-2 rounded-lg" required><button type="submit" class="btn-primary px-5 py-2 rounded-lg">发送</button></form></div></div>`;
+  document.getElementById('detailModal').classList.remove('hidden');document.body.style.overflow='hidden';
+}
+function closeDetail(){document.getElementById('detailModal').classList.add('hidden');document.body.style.overflow='';}
+function addComment(e,id){e.preventDefault();const post=posts.find(p=>p.id===id);if(!post)return;const text=document.getElementById('commentInput').value.trim();if(!text)return;post.comments.push({author:currentUser.name,text});renderPosts();openDetail(id);}
+
+document.getElementById('postModal').addEventListener('click',e=>{if(e.target.id==='postModal')closeModal();});
+document.getElementById('detailModal').addEventListener('click',e=>{if(e.target.id==='detailModal')closeDetail();});
+document.getElementById('settingsModal').addEventListener('click',e=>{if(e.target.id==='settingsModal')closeSettings();});
+
+// ===== INIT =====
+setupDropZone('imageDropZone','imageFileInput','imagePreview','image');
+setupDropZone('videoDropZone','videoFileInput','videoPreview','video');
+initToggleSwitches();
+updateStats();renderPosts();
+</script>
+</body>
+</html>
